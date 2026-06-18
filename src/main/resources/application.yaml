@@ -1,0 +1,112 @@
+server:
+  port: 8086
+
+spring:
+  application:
+    name: notification-service
+
+  # PostgreSQL — for notification logs
+  datasource:
+    url: jdbc:postgresql://localhost:5432/showtime_notification
+    username: postgres
+    password: 963270
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 5
+      minimum-idle: 1
+      pool-name: ShowTimeNotificationPool
+
+  # JPA
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+    open-in-view: false
+
+  # RabbitMQ
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: guest
+    password: guest
+    virtual-host: /
+    listener:
+      simple:
+        # Manual acknowledgment — message not lost if processing fails
+        acknowledge-mode: manual
+        # Retry failed messages up to 3 times
+        retry:
+          enabled: true
+          max-attempts: 3
+          initial-interval: 2000
+          multiplier: 2.0
+          max-interval: 15000
+        # Concurrency — process up to 3 messages in parallel
+        concurrency: 1
+        max-concurrency: 3
+
+  # Mail configuration
+  # For DEV: uses Mailhog (fake SMTP)
+  # For PROD: replace with real SMTP (Gmail, SendGrid, etc.)
+  mail:
+    host: localhost
+    port: 1025           # Mailhog SMTP port
+    username: ""
+    password: ""
+    properties:
+      mail:
+        smtp:
+          auth: false
+          starttls:
+            enable: false
+    # Set to true for production Gmail/SendGrid
+    test-connection: false
+
+# Notification settings
+notification:
+  email:
+    enabled: true
+    from-address: noreply@showtime.com
+    from-name: ShowTime
+  sms:
+    # SMS is simulated (logged only) — integrate Twilio/AWS SNS for prod
+    enabled: true
+    provider: mock
+  push:
+    # Push notifications are stubbed — integrate FCM for prod
+    enabled: false
+
+# Eureka
+eureka:
+  client:
+    service-url:
+      defaultZone: http://eureka:eureka123@localhost:8761/eureka/
+    fetch-registry: true
+    register-with-eureka: true
+  instance:
+    prefer-ip-address: true
+    lease-renewal-interval-in-seconds: 10
+    lease-expiration-duration-in-seconds: 30
+    instance-id: ${spring.application.name}:${server.port}
+
+# Actuator
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info, metrics
+  endpoint:
+    health:
+      show-details: always
+
+# Logging
+logging:
+  level:
+    com.showtime.notification: DEBUG
+    org.springframework.amqp: INFO
+    org.springframework.mail: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"

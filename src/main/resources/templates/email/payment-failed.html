@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Payment Failed — ShowTime</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { font-family:Arial,sans-serif; background:#f4f4f4; color:#333; }
+        .container { max-width:600px; margin:20px auto; background:#fff;
+                     border-radius:12px; overflow:hidden;
+                     box-shadow:0 2px 10px rgba(0,0,0,0.1); }
+        .header { background:#c0392b; color:white; padding:30px 20px;
+                  text-align:center; }
+        .header h1 { font-size:26px; }
+        .body { padding:30px; }
+        .info-row { display:flex; justify-content:space-between;
+                    padding:12px 0; border-bottom:1px solid #f0f0f0; }
+        .label { color:#666; font-size:13px; }
+        .value { font-weight:bold; }
+        .retry-box { background:#fff3e0; border:1px solid #FF9800;
+                     border-radius:8px; padding:16px; margin-top:20px;
+                     text-align:center; }
+        .retry-btn { display:inline-block; background:#e50914; color:white;
+                     padding:12px 30px; border-radius:6px;
+                     text-decoration:none; font-weight:bold;
+                     margin-top:12px; font-size:14px; }
+        .footer { text-align:center; padding:16px;
+                  color:#999; font-size:12px; background:#f8f9fa; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>❌ Payment Failed</h1>
+    </div>
+    <div class="body">
+        <p style="margin-bottom:20px">
+            We were unable to process your payment.
+            Your booking is still on hold for a few minutes.
+        </p>
+        <div class="info-row">
+            <span class="label">Booking ID</span>
+            <span class="value">#<span
+                  th:text="${bookingId}">12345</span></span>
+        </div>
+        <div class="info-row">
+            <span class="label">Amount</span>
+            <span class="value">₹<span
+                  th:text="${amount}">0.00</span></span>
+        </div>
+        <div class="info-row">
+            <span class="label">Payment Method</span>
+            <span class="value"
+                  th:text="${paymentMethod}">UPI</span>
+        </div>
+        <div class="info-row">
+            <span class="label">Failure Reason</span>
+            <span class="value" style="color:#c0392b"
+                  th:text="${failureReason}">Declined</span>
+        </div>
+        <div class="retry-box">
+            <h3 style="color:#E65100">Don't worry — retry payment</h3>
+            <p style="margin-top:8px;color:#555;font-size:13px">
+                Your seats are still held. Please retry within
+                the time window.
+            </p>
+            <a class="retry-btn" href="http://localhost:5173/bookings">
+                Retry Payment →
+            </a>
+        </div>
+    </div>
+    <div class="footer">
+        <p>© 2024 ShowTime. All rights reserved.</p>
+    </div>
+</div>
+</body>
+</html>
